@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caminho da Igualdade</title>
+    <style>
+        /* Estilos CSS para a aparência do jogo */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 500px;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-top: 5px solid #6c5ce7;
+        }
+
+        h1 {
+            color: #6c5ce7;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        p.narrativa {
+            margin-bottom: 30px;
+            font-size: 1.1em;
+            line-height: 1.6;
+            min-height: 80px; /* Garante espaço para o texto */
+        }
+
+        .opcoes button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        .opcoes .escolha-certa {
+            background-color: #00b894; /* Verde para escolha positiva */
+            color: white;
+        }
+
+        .opcoes .escolha-errada {
+            background-color: #d63031; /* Vermelho para escolha negativa */
+            color: white;
+        }
+
+        .opcoes button:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .opcoes button:active {
+            transform: translateY(0);
+        }
+
+        .mensagem-final {
+            font-size: 1.5em;
+            color: #6c5ce7;
+            font-weight: bold;
+            line-height: 1.5;
+            padding-top: 20px;
+        }
+
+        /* Classe de feedback (opcional, para visualização rápida) */
+        .feedback {
+            margin-top: 20px;
+            font-weight: bold;
+            color: #00b894;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Caminho da Empatia</h1>
+        <p class="narrativa" id="narrativa">Você inicia sua jornada. O objetivo é superar os obstáculos do preconceito com sabedoria e empatia.</p>
+
+        <div class="opcoes" id="opcoes-container">
+            </div>
+
+        <p class="feedback" id="feedback-message"></p>
+        <p class="mensagem-final" id="mensagem-final" style="display: none;"></p>
+
+        <audio id="background-music" loop autoplay>
+            Seu navegador não suporta o elemento de áudio.
+        </audio>
+    </div>
+
+    <script>
+        // Lógica do Jogo em JavaScript
+        
+        // --- 1. Definição das Etapas do Jogo (Obstáculos) ---
+        const etapas = [
+            {
+                // Etapa 1: Racismo (Microagressão)
+                narrativa: "Você ouve um colega dizer: 'Nossa, mas você é tão articulado/a, nem parece que é...'.",
+                opcoes: [
+                    { texto: "Fico em silêncio e ignoro para não criar confusão.", acerto: false, feedback: "A omissão permite que o preconceito se normalize." },
+                    { texto: "Digo: 'Essa frase é racista. Cor da pele não tem relação com inteligência ou capacidade.'", acerto: true, feedback: "Correto! Questionar a microagressão é fundamental." }
+                ]
+            },
+            {
+                // Etapa 2: Homofobia (Estereótipo)
+                narrativa: "Uma pessoa comenta: 'Acho que fulano(a) é gay, vive andando de um jeito diferente...'.",
+                opcoes: [
+                    { texto: "Rio sem graça e mudo de assunto rapidamente.", acerto: false, feedback: "Rir ou ignorar valida o estereótipo e a ofensa." },
+                    { texto: "Respondo: 'A sexualidade de alguém não é definida por sua aparência ou jeito de andar. Respeite.'", acerto: true, feedback: "Correto! Desfazer estereótipos com respeito é o caminho." }
+                ]
+            },
+            {
+                // Etapa 3: Interseccionalidade (Piada)
+                narrativa: "Em uma conversa, alguém faz uma 'piada' que mistura racismo e homofobia, causando constrangimento.",
+                opcoes: [
+                    { texto: "Afirmo: 'Essa piada não tem graça. Ela ofende e machuca, e não farei parte disso.'", acerto: true, feedback: "Correto! Denunciar e se afastar de atitudes tóxicas é uma atitude de coragem." },
+                    { texto: "Finjo que não ouvi e saio da rodada de amigos.", acerto: false, feedback: "Sair sem se posicionar perde a oportunidade de educar e proteger." }
+                ]
+            }
+        ];
+
+        // --- 2. Variáveis de Estado ---
+        let etapaAtual = 0;
+        let acertos = 0;
+        const totalEtapas = etapas.length;
+
+        // --- 3. Referências aos Elementos HTML ---
+        const narrativaEl = document.getElementById('narrativa');
+        const opcoesContainer = document.getElementById('opcoes-container');
+        const feedbackEl = document.getElementById('feedback-message');
+        const mensagemFinalEl = document.getElementById('mensagem-final');
+        const music = document.getElementById('background-music');
+
+        // --- 4. Funções do Jogo ---
+
+        function iniciarMusica() {
+            // Tenta iniciar a música automaticamente, mas em muitos navegadores (principalmente no celular) 
+            // a reprodução automática é bloqueada até que o usuário interaja.
+            music.volume = 0.2; // Volume baixo
+            music.play().catch(e => {
+                // Opcional: Adicionar um botão "Tocar Música" se o auto-play falhar
+                console.log("Música bloqueada. O usuário precisará interagir.");
+            });
+        }
+
+        function exibirEtapa() {
+            if (etapaAtual >= totalEtapas) {
+                finalizarJogo();
+                return;
+            }
+
+            const etapa = etapas[etapaAtual];
+            narrativaEl.textContent = etapa.narrativa;
+            opcoesContainer.innerHTML = ''; // Limpa botões anteriores
+            feedbackEl.textContent = ''; // Limpa feedback
+
+            // Cria e insere os botões de opção
+            etapa.opcoes.forEach((opcao, index) => {
+                const button = document.createElement('button');
+                button.textContent = opcao.texto;
+                
+                // Adiciona a classe de estilo para visualização
+                button.classList.add(opcao.acerto ? 'escolha-certa' : 'escolha-errada');
+                
+                // Adiciona o evento de clique
+                button.addEventListener('click', () => fazerEscolha(opcao));
+                opcoesContainer.appendChild(button);
+            });
+        }
+
+        function fazerEscolha(opcaoSelecionada) {
+            // Desabilita todos os botões após a escolha
+            Array.from(opcoesContainer.children).forEach(button => button.disabled = true);
+            
+            feedbackEl.textContent = opcaoSelecionada.feedback;
+
+            if (opcaoSelecionada.acerto) {
+                acertos++;
+                // Opcional: Mudar a cor de fundo ou adicionar um som de sucesso
+            } else {
+                // Opcional: Adicionar um som de falha ou vibração no celular (depende da permissão)
+            }
+
+            // Espera um momento antes de avançar para a próxima etapa
+            setTimeout(() => {
+                etapaAtual++;
+                exibirEtapa();
+            }, 1500); // Espera 1.5 segundos
+        }
+
+        function finalizarJogo() {
+            narrativaEl.textContent = `Fim da Jornada! Você fez ${acertos} de ${totalEtapas} escolhas empáticas.`;
+            opcoesContainer.innerHTML = ''; // Remove os botões
+            feedbackEl.textContent = ''; // Remove o feedback
+
+            // Exibe a mensagem final
+            mensagemFinalEl.style.display = 'block';
+            mensagemFinalEl.textContent = 'A igualdade é um direito de todos, não um privilégio de alguns.';
+
+            music.pause(); // Para a música
+        }
+
+        // --- 5. Inicialização do Jogo ---
+        iniciarMusica();
+        exibirEtapa();
+
+    </script>
+
+</body>
+</html>
